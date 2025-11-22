@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<robot name="mdh_robot">
+<material name="blue"><color rgba="0 0 0.8 1"/></material>
+<material name="white"><color rgba="1 1 1 1"/></material>
+<link name="base_link"/>
+<joint name="joint1" type="revolute">
+  <parent link="base_link"/>
+  <child link="link1"/>
+  <!-- MDH: a=0, alpha=0, d=0.257, theta=PI -->
+  <!-- T = Rx(0) Tx(0) Rz(PI) Tz(0.257) -->
+  <origin xyz="0.0000 0.0000 0.2570" rpy="0.0000 0.0000 3.1416"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link1">
+  <!-- Visual connects Joint 1 to Joint 2 -->
+  <!-- Next Param: a=0, alpha=PI/2, d=0 -->
+  <!-- Length 0, so Sphere -->
+<visual><geometry><sphere radius="0.05"/></geometry><material name="blue"/></visual>
+</link>
+<joint name="joint2" type="revolute">
+  <parent link="link1"/>
+  <child link="link2"/>
+  <!-- MDH: a=0, alpha=PI/2, d=0, theta=1.3986 -->
+  <!-- T = Rx(90) Tx(0) Rz(80deg) Tz(0) -->
+  <!-- Correct RPY calculation handles the Rx then Rz sequence -->
+  <origin xyz="0.0000 0.0000 0.0000" rpy="1.5708 -1.3986 0.0000"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link2">
+  <!-- Visual connects Joint 2 to Joint 3 -->
+  <!-- Next Param (J3): a=0.3052, alpha=0, d=0 -->
+  <!-- Vector: [0.3052, 0, 0] -->
+                <visual>
+                    <geometry><cylinder length="0.3052" radius="0.04"/></geometry>
+                    <origin xyz="0.1526 0.0 0.0" rpy="0 1.5707963267948966 0.0"/>
+                    <material name="white"/>
+                </visual>
+                
+</link>
+<joint name="joint3" type="revolute">
+  <parent link="link2"/>
+  <child link="link3"/>
+  <!-- MDH: a=0.3052, alpha=0, d=0, theta=1.743 -->
+  <origin xyz="0.3052 0.0000 0.0000" rpy="0.0000 0.0000 1.7430"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link3">
+  <!-- Visual connects Joint 3 to Joint 4 -->
+  <!-- Next Param (J4): a=-0.068, alpha=PI/2, d=0.3433 -->
+  <!-- Vector: [-0.068, -0.3433, 0] -->
+  <!-- Length: ~0.35 -->
+                <visual>
+                    <geometry><cylinder length="0.34997012729660237" radius="0.04"/></geometry>
+                    <origin xyz="-0.034 -0.17165 0.0" rpy="0 1.5707963267948966 -1.7662427001659314"/>
+                    <material name="blue"/>
+                </visual>
+                
+</link>
+<joint name="joint4" type="revolute">
+  <parent link="link3"/>
+  <child link="link4"/>
+  <!-- MDH: a=-0.068, alpha=PI/2, d=0.3433, theta=PI -->
+  <origin xyz="-0.0680 -0.3433 0.0000" rpy="-1.5708 0.0000 3.1416"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link4">
+                <visual>
+                    <geometry><cylinder length="0.0001" radius="0.04"/></geometry>
+                    <origin xyz="0.0 0.0 0.0" rpy="0 0.0 0.0"/>
+                    <material name="white"/>
+                </visual>
+                
+</link>
+<joint name="joint5" type="revolute">
+  <parent link="link4"/>
+  <child link="link5"/>
+  <!-- MDH: a=0, alpha=PI/2, d=0, theta=PI -->
+  <origin xyz="0.0000 0.0000 0.0000" rpy="-1.5708 0.0000 3.1416"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link5">
+                <visual>
+                    <geometry><cylinder length="0.0001" radius="0.04"/></geometry>
+                    <origin xyz="0.0 0.0 0.0" rpy="0 0.0 0.0"/>
+                    <material name="blue"/>
+                </visual>
+                
+</link>
+<joint name="joint6" type="revolute">
+  <parent link="link5"/>
+  <child link="link6"/>
+  <!-- MDH: a=0, alpha=PI/2, d=0, theta=0 -->
+  <origin xyz="0.0000 0.0000 0.0000" rpy="1.5708 0.0000 0.0000"/>
+  <axis xyz="0 0 1"/>
+  <limit lower="-3.14" upper="3.14" effort="100" velocity="1"/>
+</joint>
+<link name="link6">
+<visual><geometry><sphere radius="0.05"/></geometry><material name="blue"/></visual>
+</link>
+</robot>

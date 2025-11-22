@@ -1,0 +1,12 @@
+Make a small project. using Pybullet to load a urdf file of a 6 DOF robot arm. 
+- input argument to the urdf path.
+- Fix the last three joints (the fixed position can be changed by config)
+- Solve IK with the first three axes. I want to draw a 0.15 m by 0.15 m square one the plane. 
+- The Z direction of the plane is parallel the rotation axes of second and third axes.
+- We start with four waypoints. Cycle through them one by one. 
+Please implement step by step
+1. make a urdf loader & visualizer 
+2. make a IK solver. Find the most efficient way. Use QP. 
+Take a look at this repo: https://github.com/stephane-caron/pink
+3. I want every dependencies to be installed by pip install
+4. make a demo script where it loops through the waypoints. 

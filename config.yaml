@@ -1,0 +1,19 @@
+# Configuration for 6 DOF robot arm IK demo
+
+# Fixed joint positions for last 3 joints (joints 3, 4, 5 - zero-indexed)
+fixed_joints:
+  joint_3: 0.0  # radians
+  joint_4: 0.0  # radians
+  joint_5: 0.0  # radians
+
+# Square trajectory parameters
+square:
+  size: 0.15  # meters (0.15m x 0.15m square)
+  center: [0.0, -0.5, 0.3]  # [x, y, z] center position of square in world frame
+  # The square will be drawn on a plane parallel to the 2nd and 3rd joint rotation axes
+
+# Simulation parameters
+simulation:
+  dt: 0.01  # time step in seconds
+  ik_dt: 0.01  # IK solver time step
+  waypoint_duration: 2.0  # seconds to spend at each waypoint
