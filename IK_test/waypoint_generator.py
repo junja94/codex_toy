@@ -66,6 +66,15 @@ class WaypointGenerator:
                 np.array([half_size, 0, half_size]),    # Top-right
                 np.array([-half_size, 0, half_size]),   # Top-left
             ]
+
+            # Interpolate 5 times between each offset
+            interpolated_offsets = []
+            for i in range(len(offsets)):
+                start = offsets[i]
+                end = offsets[(i + 1) % len(offsets)]
+                for t in np.linspace(0, 1, 5, endpoint=False):
+                    interpolated_offsets.append((1 - t) * start + t * end)
+            offsets = interpolated_offsets
         elif self.plane_normal == "x":
             # Square in Y-Z plane (X is constant)
             offsets = [
@@ -111,6 +120,15 @@ class WaypointGenerator:
             Waypoint position [x, y, z]
         """
         return self.waypoints[index % len(self.waypoints)]
+    
+    def len_waypoints(self) -> int:
+        """
+        Get the number of waypoints.
+        
+        Returns:
+            Number of waypoints
+        """
+        return len(self.waypoints)
     
     def visualize_waypoints(self, pybullet_client, color=[1, 0, 0], radius=0.02):
         """
@@ -220,7 +238,7 @@ if __name__ == "__main__":
         config = {
             'square': {
                 'size': 0.15,
-                'center': [0.4, 0.0, 0.3]
+                'center': [.4, 0.0, 0.3]
             }
         }
     

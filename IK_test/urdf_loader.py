@@ -262,10 +262,10 @@ class URDFLoader:
 
             if i ==1:
                 parent_link_name = joint_info[12].decode('utf-8')
-                print(f"Parent link name: {parent_link_name}")
-                print(joint_axis)
-                print(joint_pos_world)
-                print(axis_end)
+                # print(f"Parent link name: {parent_link_name}")
+                # print(joint_axis)
+                # print(joint_pos_world)
+                # print(axis_end)
             
             color = colors[i % len(colors)]
             
@@ -308,7 +308,7 @@ if __name__ == "__main__":
         while True:
             # Oscillate joints
             joint_pos = np.sin(t + np.arange(len(loader.joint_indices))) * 0.0
-            
+            # joint_pos[1] = 1.0
             loader.set_joint_positions(joint_pos)
             loader.step_simulation()
             loader.visualize_joint_axes(axis_length=0.15, line_width=10.0)

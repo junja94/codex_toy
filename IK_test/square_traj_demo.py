@@ -18,6 +18,7 @@ import pybullet as p
 from urdf_loader import URDFLoader
 from ik_solver import IKSolver
 from waypoint_generator import WaypointGenerator
+import csv
 
 
 class RobotArmDemo:
@@ -73,7 +74,7 @@ class RobotArmDemo:
         self.waypoint_generator = WaypointGenerator(
             center=np.array(self.config['square']['center']),
             size=self.config['square']['size'],
-            plane_normal='x'
+            plane_normal='y'
         )
         
         # Visualize waypoints in PyBullet
@@ -153,13 +154,14 @@ class RobotArmDemo:
         """Get the current target waypoint based on time."""
         return self.waypoint_generator.get_waypoint(self.current_waypoint_idx)
     
-    def update_waypoint_if_needed(self):
+    def update_waypoint_if_needed(self, fix=False):
         """Check if it's time to move to the next waypoint."""
-        self.time_at_waypoint += self.dt
+        if not fix:
+            self.time_at_waypoint += self.dt
         
         if self.time_at_waypoint >= self.waypoint_duration:
             # Move to next waypoint
-            self.current_waypoint_idx = (self.current_waypoint_idx + 1) % 4
+            self.current_waypoint_idx = (self.current_waypoint_idx + 1) % self.waypoint_generator.len_waypoints()
             self.time_at_waypoint = 0.0
             
             print(f"\n>>> Moving to waypoint {self.current_waypoint_idx}: "
@@ -185,11 +187,17 @@ class RobotArmDemo:
         start_time = time.time()
         iteration = 0
         
+        joint_positions_in_degrees = []
+
+
         try:
+
+            log_time = time.time()
             while True:
+                elapsed = time.time() - start_time
+
                 # Check if max duration reached
                 if max_duration is not None:
-                    elapsed = time.time() - start_time
                     if elapsed >= max_duration:
                         print(f"\nReached max duration of {max_duration}s")
                         break
@@ -203,12 +211,24 @@ class RobotArmDemo:
                 
                 # Get joint positions from IK solver
                 joint_positions = self.ik_solver.get_joint_positions()
+
+
+                q_in_degrees = np.degrees(joint_positions)
+                q_in_degrees = np.round(q_in_degrees, 1)
                 
+                if time.time() - log_time > self.waypoint_duration:
+                    joint_positions_in_degrees.append(q_in_degrees[:3])
+                    print("Saved joint positions (degrees):", q_in_degrees[:3])
+                    log_time = time.time()
+
+                # print(joint_positions)
+                # joint_positions *= 0.0
                 # Update PyBullet visualization
                 if len(joint_positions) >= len(self.loader.joint_indices):
                     # Extract positions for movable joints
                     movable_positions = joint_positions[:len(self.loader.joint_indices)]
                     self.loader.set_joint_positions(movable_positions)
+
                 
                 # Update joint axes visualization
                 if self.use_gui and hasattr(self.loader, 'axis_line_ids'):
@@ -228,7 +248,13 @@ class RobotArmDemo:
                           f"Target: [{target_position[0]:.3f}, {target_position[1]:.3f}, {target_position[2]:.3f}]")
                 
                 # Update waypoint if needed
-                self.update_waypoint_if_needed()
+
+                if elapsed < 3.0:
+                    self.update_waypoint_if_needed(fix=True)
+                    log_time = time.time()
+                else:
+                    self.update_waypoint_if_needed()
+
                 
                 # Set new target for next iteration
                 self.ik_solver.set_target_pose(self.get_current_target_waypoint())
@@ -236,7 +262,15 @@ class RobotArmDemo:
                 # Sleep to maintain real-time
                 time.sleep(self.dt)
                 iteration += 1
-                
+
+            # Save joint positions to CSV
+            csv_filename = f"joint_positions_{int(time.time())}.csv"
+            with open(csv_filename, 'w', newline='') as csvfile:
+                writer = csv.writer(csvfile)
+                writer.writerow(['Joint_0', 'Joint_1', 'Joint_2', 'Joint_3', 'Joint_4', 'Joint_5'])
+                writer.writerows(joint_positions_in_degrees)
+            print(f"Saved joint positions to {csv_filename}")
+                    
         except KeyboardInterrupt:
             print("\n\nDemo interrupted by user")
         
@@ -261,7 +295,7 @@ def main():
         '--urdf',
         type=str,
         help='Path to the robot URDF file',
-        default='/home/user/arm_test/model/qddarm2.urdf'
+        default='/home/user/git/codex_toy/model/qddarm2.urdf'
     )
     parser.add_argument(
         '--config',

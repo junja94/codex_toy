@@ -9,11 +9,11 @@ fixed_joints:
 # Square trajectory parameters
 square:
   size: 0.15  # meters (0.15m x 0.15m square)
-  center: [0.0, -0.5, 0.3]  # [x, y, z] center position of square in world frame
+  center: [0.5, 0.0, 0.3]  # [x, y, z] center position of square in world frame
   # The square will be drawn on a plane parallel to the 2nd and 3rd joint rotation axes
 
 # Simulation parameters
 simulation:
   dt: 0.01  # time step in seconds
   ik_dt: 0.01  # IK solver time step
-  waypoint_duration: 2.0  # seconds to spend at each waypoint
+  waypoint_duration: 0.5 # seconds to spend at each waypoint
